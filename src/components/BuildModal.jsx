@@ -487,21 +487,23 @@ function Form({ isOpen, onClose }) {
                 signal: controller.signal
             })
             const contentType = response.headers.get('content-type') || ''
-            const isJson = contentType.includes('application/json')
-            const payload = isJson ? await response.json().catch(() => null) : null
+            // Read the body as text first: a non-JSON body (for example a Vercel
+            // platform error) still carries the reason, and parsing it blindly
+            // with response.json() is what discarded that reason before.
+            const raw = await response.text().catch(() => '')
+            let payload = null
+            try { payload = raw ? JSON.parse(raw) : null } catch { payload = null }
 
             if (!response.ok) {
                 const reason = payload?.detail || payload?.error
                 if (reason) {
                     throw new Error(`${reason} (HTTP ${response.status})`)
                 }
-                // A non-JSON body means the request never reached the function
-                // (routing, build or platform error) rather than the handler failing.
-                throw new Error(
-                    isJson
-                        ? `Unable to send your request right now. (HTTP ${response.status})`
-                        : `Request did not reach the server. (HTTP ${response.status} ${contentType.split(';')[0] || 'no content-type'})`
-                )
+                const snippet = raw.replace(/\s+/g, ' ').trim().slice(0, 200)
+                if (snippet) {
+                    throw new Error(`Server error (HTTP ${response.status}, ${contentType.split(';')[0] || 'unknown type'}): ${snippet}`)
+                }
+                throw new Error(`Unable to send your request right now. (HTTP ${response.status})`)
             }
 
             setSubmittedEmail(formData.email)
