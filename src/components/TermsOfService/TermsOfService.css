@@ -1,0 +1,18 @@
+/* Shared legal-page layout comes from the Privacy Policy stylesheet. */
+@import '../PrivacyPolicy/PrivacyPolicy.css';
+
+.terms-of-service-note {
+    max-width: 48rem;
+    margin-top: 1.5rem;
+    padding: 1.1rem 1.35rem;
+    border: 1px solid var(--border-strong);
+    border-left: 3px solid var(--accent);
+    background: rgba(212, 255, 0, 0.04);
+    font-size: 0.92rem;
+    line-height: 1.7;
+}
+
+.terms-of-service-note strong {
+    color: var(--accent);
+    font-weight: 600;
+}

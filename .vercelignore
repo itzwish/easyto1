@@ -1,0 +1,34 @@
+# Files the Vercel CLI must never upload.
+# .gitignore is not a reliable upload boundary for local `vercel` deploys,
+# and this project contains a stray nested subproject with its own .env.
+
+node_modules
+dist
+.vercel
+
+# Secrets - never upload, configure via Project Settings > Environment Variables
+.env
+.env.*
+!.env.example
+
+# Nested git repositories
+.git
+**/.git
+
+# Stray nested sub-project (unrelated app, contains its own .env and .git)
+src/assets/novara-scheduler-main
+
+# Local scratch
+.tmp-fns
+*.log
+npm-debug.log*
+
+# Editor / OS noise
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Stale leftovers from a previous project
+index.html.bak
+PNG AGENXY.png
