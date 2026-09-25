@@ -433,6 +433,7 @@
         flex-direction: column;
         align-items: flex-start;
         gap: 0.5rem;
+        margin-bottom: 2rem;
     }
 
     .trust-logos {
@@ -445,14 +446,17 @@
     }
 
     .hero-stats {
-        flex-wrap: wrap;
-        gap: 1rem;
-        margin-top: 1.5rem;
+        top: 0;
+        flex-direction: column;
+        align-items: stretch;
+        flex-wrap: nowrap;
+        gap: 1.5rem;
+        margin-top: 0;
         padding-top: 1.5rem;
     }
 
     .stat {
-        min-width: 45%;
+        min-width: 0;
     }
 
     .stat-divider {
@@ -539,10 +543,6 @@
         font-size: 0.5rem;
     }
 
-    .stat {
-        min-width: 40%;
-    }
-
     .stat-number {
         font-size: 1.2rem;
     }
@@ -556,10 +556,6 @@
 
     .hero-subtitle {
         font-size: 0.85rem;
-    }
-
-    .stat {
-        min-width: 100%;
     }
 }
 
@@ -643,6 +639,8 @@
     }
 
     .hero-stats {
+        flex-direction: row;
+        flex-wrap: wrap;
         margin-top: 1rem;
         padding-top: 1rem;
         gap: 1rem;
