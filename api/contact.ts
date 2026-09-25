@@ -4,7 +4,7 @@ import NewsletterEmail from '../emails/NewsletterEmail'
 import WelcomeEmail from '../emails/WelcomeEmail'
 import { handleContactRequest } from '../server/contact-handler.mjs'
 
-export const config = { runtime: 'nodejs' }
+export const config = { runtime: 'nodejs', maxDuration: 60 }
 
 export default async function handler(request: Request): Promise<Response> {
     if (request.method !== 'POST') {

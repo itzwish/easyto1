@@ -3,7 +3,7 @@ import { createElement } from 'react'
 import NewsletterEmail from '../emails/NewsletterEmail'
 import { handleNewsletterRequest } from '../server/newsletter-handler.mjs'
 
-export const config = { runtime: 'nodejs' }
+export const config = { runtime: 'nodejs', maxDuration: 60 }
 
 export default async function handler(request: Request): Promise<Response> {
     if (request.method !== 'POST') {
