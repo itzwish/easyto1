@@ -2,6 +2,7 @@ import { render } from '@react-email/render'
 import { createElement } from 'react'
 import NewsletterEmail from '../emails/NewsletterEmail'
 import { handleNewsletterRequest } from '../server/newsletter-handler.mjs'
+import { reportMissingEnv } from '../server/env.mjs'
 
 export const config = { runtime: 'nodejs', maxDuration: 60 }
 
@@ -9,6 +10,8 @@ export default async function handler(request: Request): Promise<Response> {
     if (request.method !== 'POST') {
         return Response.json({ error: 'Method not allowed.' }, { status: 405 })
     }
+
+    const missingEnv = reportMissingEnv('newsletter')
 
     const result = await handleNewsletterRequest(request, {
         smtpHost: process.env.SMTP_HOST,
@@ -22,6 +25,13 @@ export default async function handler(request: Request): Promise<Response> {
         emailOctopusNewsletterAutomationId: process.env.EMAIL_OCTOPUS_NEWSLETTER_AUTOMATION_ID,
         renderNewsletterEmail: (email: string) => render(createElement(NewsletterEmail, { email }))
     })
+
+    if (result.status === 500 && missingEnv.length > 0) {
+        return Response.json(
+            { ...result.body, detail: `${result.body.detail} Missing: ${missingEnv.join(', ')}` },
+            { status: result.status }
+        )
+    }
 
     return Response.json(result.body, { status: result.status })
 }
