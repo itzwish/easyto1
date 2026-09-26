@@ -12,37 +12,12 @@ import BuildModal from './components/BuildModal'
 import PrivacyPolicy from './components/PrivacyPolicy/PrivacyPolicy'
 import TermsOfService from './components/TermsOfService/TermsOfService'
 import ErrorBoundary from './components/ErrorBoundary'
+import { getRouteMeta, resolveRoute } from './seo/routes'
 import './App.css'
 
 function getCurrentPath() {
-  if (typeof window === 'undefined') return '/'
+  if (typeof window === 'undefined') return globalThis.__EASYTO_ROUTE__ || '/'
   return window.location.pathname.replace(/\/+$/, '') || '/'
-}
-
-const SITE_NAME = 'EasyTo.ME'
-const SITE_URL = 'https://easyto.me'
-
-const ROUTE_META = {
-  '/': {
-    canonical: `${SITE_URL}/`,
-    title: `${SITE_NAME} | Web Development, API Engineering & Custom Software`,
-    description: 'EasyTo.ME is a developer studio building scalable web apps, robust APIs and clean software. Custom web, API and full-stack development for teams that care how things work.'
-  },
-  '/privacy': {
-    canonical: `${SITE_URL}/privacy`,
-    title: `Privacy Policy | ${SITE_NAME}`,
-    description: 'How EasyTo.ME collects, uses, stores and protects your personal data, and the rights you have over it.'
-  },
-  '/terms': {
-    canonical: `${SITE_URL}/terms`,
-    title: `Terms of Service | ${SITE_NAME}`,
-    description: 'The terms governing use of the EasyTo.ME website, including intellectual property, acceptable use, liability and governing law.'
-  }
-}
-
-const ROUTE_ALIASES = {
-  '/privacy-policy': '/privacy',
-  '/terms-of-service': '/terms'
 }
 
 function setMetaTag(selector, key, content) {
@@ -56,8 +31,7 @@ function setMetaTag(selector, key, content) {
 }
 
 function applyRouteMeta(path) {
-  const resolved = ROUTE_ALIASES[path] || path
-  const meta = ROUTE_META[resolved] || ROUTE_META['/']
+  const meta = getRouteMeta(resolveRoute(path))
 
   document.title = meta.title
 
