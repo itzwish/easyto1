@@ -1,5 +1,5 @@
 export const SITE_NAME = 'EasyTo.ME'
-export const SITE_URL = 'https://easyto.me'
+export const SITE_URL = 'https://www.easyto.me'
 
 export const ROUTE_META = {
   '/': {

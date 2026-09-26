@@ -121,8 +121,8 @@ All SEO is implemented without altering anything visible on the page.
 
 | Asset | Location | Notes |
 | --- | --- | --- |
-| Title, description, robots, OG, Twitter | `index.html` `<head>` | Static, so crawlers read it without executing JS |
-| `canonical` + `og:url` | `src/App.jsx` | Set per route; aliases canonicalise to the primary URL |
+| Title, description, robots, OG, Twitter | `index.html` `<head>` | Rewritten per route at build time by `scripts/prerender.mjs` |
+| `canonical` + `og:url` | `src/seo/routes.js` | One source of truth for the build and the client; aliases canonicalise to the primary URL |
 | JSON-LD entity graph | `index.html` | `Organization`, `Person` (founder), `WebSite` in one `@graph` |
 | `robots.txt` | `public/robots.txt` | Allows all, blocks `/api`, points to the sitemap |
 | `sitemap.xml` | `public/sitemap.xml` | Root, `/privacy`, `/terms` |
@@ -130,16 +130,31 @@ All SEO is implemented without altering anything visible on the page.
 | Schema logo | `public/logo.png` | Stable, unhashed URL for the `logo` property |
 
 **Per-route metadata.** The SPA has a single `index.html`, so a static canonical would apply to every
-route and cause Google to drop `/privacy` and `/terms` as duplicates. `applyRouteMeta()` in
-`src/App.jsx` rewrites `document.title`, `link[rel=canonical]`, `og:url`, `og:title`,
-`og:description` and the Twitter equivalents on each route. Aliases are normalised so that
-`/privacy-policy` canonicalises to `/privacy` and `/terms-of-service` to `/terms`.
+route and cause Google to drop `/privacy` and `/terms` as duplicates. `src/seo/routes.js` is therefore
+the single source of truth for every route's title, description and canonical. `scripts/prerender.mjs`
+renders each route through `react-dom/server` during `npm run build` and writes `dist/index.html`,
+`dist/privacy/index.html` and `dist/terms/index.html`, so a crawler receives real content and correct
+metadata in the first response instead of an empty `<div id="root">`. `applyRouteMeta()` in
+`src/App.jsx` still rewrites the same values at runtime, so both layers cannot drift. Aliases are
+normalised so that `/privacy-policy` canonicalises to `/privacy` and `/terms-of-service` to `/terms`,
+and `vercel.json` 301s them.
+
+`main.jsx` deliberately still uses `createRoot` rather than `hydrateRoot`. The `Dither` background is a
+`@react-three/fiber` `<Canvas>` with no server markup to hydrate against, so browsers continue down the
+existing client-rendered path while crawlers and social bots receive the prerendered HTML.
+
+**Canonical host is `www`.** The Vercel project is configured to 308 the apex to `www`, so
+`https://easyto.me/` is not the address Google ends up on. Every canonical, `og:url`, JSON-LD `@id`,
+sitemap entry and the `robots.txt` sitemap reference therefore use `https://www.easyto.me`. These two
+layers must agree: if the Vercel domain redirect is ever removed, the canonicals in
+`src/seo/routes.js` and `index.html` have to move back to the apex at the same time, otherwise the
+canonical will point at a URL that redirects away from itself.
 
 **Founder entity.** The `Person` node is linked from the `Organization` via
-`founder: { "@id": "https://easyto.me/#founder" }`, and carries the portfolio, GitHub and Instagram
+`founder: { "@id": "https://www.easyto.me/#founder" }`, and carries the portfolio, GitHub and Instagram
 URLs in `sameAs`. Replace the placeholder `name` value with the founder's real name.
 
-**After deploying**, submit `https://easyto.me/sitemap.xml` in Google Search Console and validate the
+**After deploying**, submit `https://www.easyto.me/sitemap.xml` in Google Search Console and validate the
 rich result with the Schema Markup Tester.
 
 ## Deploying to Vercel

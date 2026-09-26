@@ -4,4 +4,4 @@ Allow: /
 # API endpoints return JSON and are not indexable content
 Disallow: /api/
 
-Sitemap: https://easyto.me/sitemap.xml
+Sitemap: https://www.easyto.me/sitemap.xml
